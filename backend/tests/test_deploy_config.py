@@ -37,6 +37,11 @@ def test_production_demo_login_needs_both_fields():
     assert production_config_errors(_cfg(demo_email="client@example.com", demo_password="pw-for-client")) == []
 
 
+def test_cors_origins_tolerate_trailing_slash_and_spaces():
+    cfg = Settings(cors_origins=" https://oddsintell.vercel.app/ , http://localhost:3000,, /")
+    assert cfg.cors_origin_list == ["https://oddsintell.vercel.app", "http://localhost:3000"]
+
+
 def test_production_accepts_safe_config():
     assert production_config_errors(_cfg()) == []
 
