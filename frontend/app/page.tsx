@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { OpportunityTable, type Opportunity } from "@/components/OpportunityTable";
 import { api, score, when } from "@/lib/api";
-import { PageHeader, SkeletonBlock, StatCard } from "@/components/ui";
+import { Flash, PageHeader, SkeletonBlock, StatCard } from "@/components/ui";
 
 type Dash = {
   disclaimer: string;
@@ -43,7 +43,9 @@ export default function Dashboard() {
     const load = () =>
       api(`/api/dashboard${q ? `?${q}` : ""}`)
         .then((d) => {
-          if (!stop) setData(d);
+          if (stop) return;
+          setData(d);
+          setErr("");
         })
         .catch((e) => {
           if (!stop) setErr(e.message);
@@ -56,7 +58,13 @@ export default function Dashboard() {
     };
   }, [competition, bookmaker, market, live, preferred]);
 
-  if (err) return <p className="error">Could not load dashboard: {err}. Is the API running on port 8000?</p>;
+  if (err && !data)
+    return (
+      <Flash tone="err">
+        Could not reach the odds service ({err}). If it has been idle it may be waking up — this page retries
+        automatically.
+      </Flash>
+    );
   if (!data) return <SkeletonBlock rows={8} />;
 
   const watch = data.watchlist?.length ? data.watchlist : data.upcoming;
