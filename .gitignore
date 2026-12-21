@@ -1,0 +1,15 @@
+data/
+.venv/
+venv/
+__pycache__/
+*.pyc
+.env
+node_modules/
+.next/
+frontend/.next/
+frontend/node_modules/
+*.db
+.DS_Store
+*.tsbuildinfo
+.claude/settings.local.json
+*.log
